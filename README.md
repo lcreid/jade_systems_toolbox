@@ -1,6 +1,6 @@
 # Jade Systems' Toolbox
 
-This gem installs a program to help do container-based development. It provides functions to:
+This gem installs a program to help do container-based Ruby development with VScode. It provides functions to:
 
 * Prepare a directory for development in containers, including some files to configure VScode.
 * Start the container(s).
@@ -9,13 +9,13 @@ This gem installs a program to help do container-based development. It provides 
 * Open a terminal session on the application container.
 * Show mapping of container ports to the ports on your host (laptop, development machine).
 
-[At the moment, this gem has been tested on Ubuntu. In theory, it will do the job for Windows, Macos, and Linux. Feel free to raise issues if it doesn't.]
+[At the moment, this gem has been tested on native Ubuntu and Ubuntu in WSL (surprisingly, there were a few small differences that had to be handled). In theory, it will do the job for Windows, Macos, and Linux. Feel free to raise issues if it doesn't.]
 
 One of many things this gem _doesn't_ do is impose a Ruby code style on you. The recommended extensions installed by the `init` command include formatting and linting using RuboCop, but you'll get the default RuboCop rules, or the rules from whatever other RuboCop gem you might use (e.g. https://github.com/rails/rubocop-rails-omakase, or https://github.com/standardrb/standard).
 
 ## Installation
 
-Don't install this gem in your application. It's meant to be a tool available everywhere on your device. Install the gem by executing:
+Don't install this gem in your application's `Gemfile`. It's meant to be a tool available everywhere on your device. Install the gem by executing:
 
 ```bash
 gem install --user-install jade_systems_toolbox
@@ -66,31 +66,42 @@ The broad steps to start a brand new project are:
 1. When you're done, stop the containers.
 1. If you need to delete the containers, down tools.
 
-To start:
+#### The Project Directory
+
+If you're starting a brand new project (replace "project" with the name you want for the directory):
 
 ```bash
 mkdir project && cd project
 ```
 
+If you want to convert an existing project to use container-based development using this tool, change into the directory (replace "project" with the name you want for the directory):
+
+```bash
+cd project
+```
+
+Be aware that in the "Initialize Containers" step, you're going to overwrite any existing existing `.devcontainer.json`, `compose.yml`, and `compose.override.yml` you have in your project directory.
+
+
 #### Choose Containers
 
-`tool` can install `compose.yml` for Rails development with SQLite, or Postgres, or MySQL, or MariaDB. You can also choose the Ruby version
+`tool` can install `compose.yml` for Rails development with SQLite, or Postgres, or MySQL, or MariaDB. You can also choose the Ruby version.
 [Coming soon: Install a compose file from any URL, and/or choose any image as the base.]
 
-The default intialization command is:
+The default intialization command gives you a `compose.yml` for a SQLite database, on the most recent stable version of Debian, with the most recent version of Ruby:
 
 ```bash
 tool init
 ```
 
-The initialization installs
+The initialization installs (or overwrites, if they exist):
 
 * A `compose.yml` file for Rails development with a SQLite database, using the latest released version of Ruby,
 and the latest stable version of Debian.
 (Give or take. We don't track the releases so closely. Raise and issue if you need an upgrade.)
 * On Linux, a `compose.override.yml` file.
 * A `.devcontainer.json` file, so VScode can edit without the context of the container.
-* `.vscode/settings.json` and `vscode/extensions.json` so developers have a consistent experience in VScode (mostly linting and autoformatting).
+* `.vscode/settings.json` and `.vscode/extensions.json` so developers have a consistent experience in VScode (mostly linting and autoformatting).
 
 You can change some of the defaults. To choose another database:
 
@@ -106,17 +117,15 @@ To choose a different ruby version and Debian version:
 tool init --ruby-version 3.2 --distro-version bullseye
 ```
 
-A fairly common variant is to get a `compose.yml` that also has a Playwright container:
+A fairly common variant is to get a `compose.yml` that also has a Playwright container, for end-to-end system testing with a headless browser:
 
 ```bash
 tool init --end-to-end-tool playwright
 ```
 
-This retrieves the compose file, and puts it in your local `compose.yml`.
-
 You can choose a currently supported Ruby version, and a Debian version that supports that Ruby version, from the containers built by https://github.com/lcreid/docker.
 
-You're free to modify the `compose.yml` (and `compose.override.yml` on Linux). Note that if you run `tool init` again, it will over-write your changes.
+You're free to modify the `compose.yml` (and `compose.override.yml` on Linux). Note that if you run `tool init` again, it will overwrite your changes.
 
 #### Start the Containers
 
