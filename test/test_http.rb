@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "test_helper"
+
 module JadeSystemsToolbox
   class TestHttp < Minitest::Test
     def test_url
