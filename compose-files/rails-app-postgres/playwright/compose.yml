@@ -25,10 +25,10 @@ services:
   db:
     image: postgres:alpine
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql # Postgres 18+
+      # - postgres:/var/lib/postgresql/data # Prior to Postgres 18
     environment:
       - PSQL_HISTFILE=/root/log/.psql_history
-      # For production, these have to be settable
       - POSTGRES_USER=pg
       - POSTGRES_PASSWORD=pg
     ports:
@@ -44,6 +44,10 @@ services:
     init: true
     restart: unless-stopped
 
+# The volumes are storage that docker compose manages and maintains across rebuilds
+# of the images and containers. If, for example, you need to change the default
+# postgres user or password, you need to remove the volume where your database sits,
+# which will delete all your data: `docker volume rm <project_volume>`.
 volumes:
   dev_home:
   postgres:
