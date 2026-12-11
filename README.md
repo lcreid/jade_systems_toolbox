@@ -127,6 +127,22 @@ You can choose a currently supported Ruby version, and a Debian version that sup
 
 You're free to modify the `compose.yml` (and `compose.override.yml` on Linux). Note that if you run `tool init` again, it will overwrite your changes.
 
+#### Projects With Databases
+
+The `compose.yml` files installed by `tool init --database <database>` define environment variables for the username and password for the database.
+If you have an existing project with a database configuration, you must either:
+
+- Change the database configuraton in your application to use the environment variables.
+- Change the database user name and password in `compose.yml` to match what you've defined in your application.
+
+It's important that you do this before the first time you run `tool start`. If you don't, you'll have to do:
+
+```
+docker volume rm <database volume name for the project>
+```
+
+`docker volume ls` will show you all volumes. You should be able to figure out which one you need to remove from that list.
+
 #### Start the Containers
 
 ```bash
