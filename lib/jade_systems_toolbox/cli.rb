@@ -98,12 +98,12 @@ module JadeSystemsToolbox
       container_port = container_ports&.[](0) || container_port
       path = "/#{path}" if path[0] != "/"
       url = "#{protocol}://localhost:#{host_port_from_container_port(service:, container_port:)}#{path}"
-      if [ "mingw32", "mswin32", "mswin64", "cygwin" ].includes?(Gem::Platform.local.os)
+      if [ "mingw32", "mswin32", "mswin64", "cygwin" ].include?(Gem::Platform.local.os)
         system("cmd.exe /c start #{url}")
-      elsif system("sh -c 'command -v open'")
+      elsif `sh -c 'command -v open'`
         # Real Unix :-)
         system("open #{url}")
-      elsif system("sh -c 'command -v cmd.exe'")
+      elsif `sh -c 'command -v cmd.exe'`
         # WSL because this opens a URL in the browser, which will be on Windows.
         system("cd /mnt/c/Users/$HOME && cmd.exe /c start #{url}")
       else
