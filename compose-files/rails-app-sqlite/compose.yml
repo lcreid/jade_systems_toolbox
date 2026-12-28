@@ -1,6 +1,6 @@
 services:
   web:
-    image: lenchoreyes/jade:rails-app-${RUBY_VERSION:-4.0}-sqlite-${DISTRO_VERSION:-trixie}
+    image: lenchoreyes/jade:rails-app-${RUBY_VERSION:-4.1}-sqlite-${DISTRO_VERSION:-trixie}
     stdin_open: true
     tty: true
     user: "dev:dev"

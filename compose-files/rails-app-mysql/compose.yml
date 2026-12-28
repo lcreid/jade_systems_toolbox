@@ -1,6 +1,6 @@
 services:
   web:
-    image: lenchoreyes/jade:rails-app-${RUBY_VERSION:-4.0}-mysql-${DISTRO_VERSION:-trixie}
+    image: lenchoreyes/jade:rails-app-${RUBY_VERSION:-4.1}-mysql-${DISTRO_VERSION:-trixie}
     tmpfs:
       - /tmp
     stdin_open: true
