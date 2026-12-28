@@ -100,7 +100,7 @@ module JadeSystemsToolbox
       container_port = container_ports&.[](0) || container_port
       path = "/#{path}" if path[0] != "/"
       url = "#{protocol}://localhost:#{host_port_from_container_port(service:, container_port:)}#{path}"
-      if [ "mingw32", "mswin32", "mswin64", "cygwin" ].include?(Gem::Platform.local.os)
+      if [ "windows", "mingw32", "mswin32", "mswin64", "cygwin" ].include?(Gem::Platform.local.os)
         system("cmd.exe /c start #{url}")
       elsif `sh -c 'command -v open'`
         # Real Unix :-)
