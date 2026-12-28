@@ -55,7 +55,7 @@ module JadeSystemsToolbox
 
     desc "init", "Initialize compose files and devcontainer.json"
     option :database, default: "sqlite", aliases: "-d"
-    option :ruby_version, default: "4.0", aliases: "-r"
+    option :ruby_version, default: "4.1", aliases: "-r"
     option :distro_version, default: "trixie", aliases: "-t" # For Toy Story.
     def init
       invoke :initialize_docker
@@ -64,7 +64,7 @@ module JadeSystemsToolbox
 
     desc "initialize_docker", "Initialize compose files"
     option :database, default: "sqlite", aliases: "-d"
-    option :ruby_version, default: "4.0", aliases: "-r"
+    option :ruby_version, default: "4.1", aliases: "-r"
     option :distro_version, default: "trixie", aliases: "-t" # For Toy Story.
     method_option :end_to_end_tool,
       type: :string,
