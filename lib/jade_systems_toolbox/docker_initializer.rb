@@ -1,17 +1,34 @@
 # frozen_string_literal: true
 
+require "debug"
 module JadeSystemsToolbox
   class DockerInitializer
-    def initialize(compose_file: nil, database: nil, ruby_version: nil, distro_version: nil, end_to_end_tool: nil)
-      @end_to_end_tool = end_to_end_tool&.downcase&.strip
+    def initialize(
+      compose_file: nil,
+      database: nil,
+      ruby_version: nil,
+      distro_version: nil,
+      end_to_end_tool: nil,
+      rails: true
+    )
       database = database.to_s.downcase.strip
       @database = database unless %w[false none nil ""].include?(database)
       @ruby_version = ruby_version&.downcase&.strip
       @distro_version = distro_version&.downcase&.strip
+      @end_to_end_tool = end_to_end_tool&.downcase&.strip
+      @rails = rails
+
+      if !rails && ((!database.nil? && !database.empty?) || !end_to_end_tool.nil?)
+        raise StandardError, "Non-Rails app can't (yet) have database or end-to-end-tool."
+      end
     end
 
     def compose_file_path
-      base_dir = [ "rails-app", database ].compact.join("-")
+      if rails
+        base_dir = [ "rails-app", database ].compact.join("-")
+      else
+        base_dir = "ruby-app"
+      end
       Pathname("compose-files").join(*([ base_dir, end_to_end_tool, "compose.yml" ].compact))
     end
 
@@ -38,9 +55,10 @@ module JadeSystemsToolbox
 
     private
 
-    attr_reader :end_to_end_tool
     attr_reader :database
-    attr_reader :ruby_version
     attr_reader :distro_version
+    attr_reader :end_to_end_tool
+    attr_reader :rails
+    attr_reader :ruby_version
   end
 end

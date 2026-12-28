@@ -57,6 +57,7 @@ module JadeSystemsToolbox
     option :database, default: "sqlite", aliases: "-d"
     option :ruby_version, default: "4.1", aliases: "-r"
     option :distro_version, default: "trixie", aliases: "-t" # For Toy Story.
+    option :rails, type: :boolean, default: true
     def init
       invoke :initialize_docker
       invoke :initialize_vscode, [], {}
@@ -66,6 +67,7 @@ module JadeSystemsToolbox
     option :database, default: "sqlite", aliases: "-d"
     option :ruby_version, default: "4.1", aliases: "-r"
     option :distro_version, default: "trixie", aliases: "-t" # For Toy Story.
+    option :rails, type: :boolean, default: true
     method_option :end_to_end_tool,
       type: :string,
       enum: [ "playwright", "selenium" ],

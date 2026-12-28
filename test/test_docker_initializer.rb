@@ -19,6 +19,18 @@ module JadeSystemsToolbox
       assert_equal Pathname("compose-files/rails-app/playwright/compose.yml"), initializer.compose_file_path
     end
 
+    def test_compose_file_path_no_rails
+      initializer = DockerInitializer.new(rails: false)
+      assert_equal Pathname("compose-files/ruby-app/compose.yml"), initializer.compose_file_path
+    end
+
+    def test_non_rails_app_misconfiguration
+      assert_raises StandardError do
+        DockerInitializer.new(rails: false, database: "sqlite")
+        DockerInitializer.new(rails: false, end_to_end_tool: "playwright")
+      end
+    end
+
     Pathname.glob("compose-files/*").reject do
       [
         Pathname("compose-files/Linux"),
