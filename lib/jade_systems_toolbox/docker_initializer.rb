@@ -28,7 +28,10 @@ module JadeSystemsToolbox
     end
 
     def customize_compose_file!(base_file)
-      base_file.gsub!("${RUBY_VERSION:-4.0}", ruby_version) unless ruby_version.nil?
+      unless ruby_version.nil?
+        parts = base_file.match(/(.*)(\$\{RUBY_VERSION:-)(\d+\.\d+)(\})(.*)/m)
+        base_file = parts[1] + ruby_version + parts[5]
+      end
       base_file.gsub!("${DISTRO_VERSION:-trixie}", distro_version) unless distro_version.nil?
       base_file
     end

@@ -34,7 +34,7 @@ module JadeSystemsToolbox
 
       define_method "test_distro_version_in_file_#{dir.basename}" do
         initializer = DockerInitializer.new(database: "none", distro_version: "bookworm")
-        expected_regexp = /^    image: lenchoreyes\/jade:rails-app-\$\{RUBY_VERSION:-4.0\}-bookworm$/
+        expected_regexp = /^    image: lenchoreyes\/jade:rails-app-\$\{RUBY_VERSION:-4.1\}-bookworm$/
         assert_match expected_regexp, initializer.customize_compose_file!(test_compose_file(initializer))
       end
 
@@ -53,6 +53,15 @@ module JadeSystemsToolbox
           end
         end
       end
+    end
+
+    def test_compose_file_Ruby_version_newer_than_tool_code
+      initializer = DockerInitializer.new(database: "none", ruby_version: "3.3")
+      expected_regexp = /^    image: lenchoreyes\/jade:rails-app-3\.3-\$\{DISTRO_VERSION:-trixie\}$/
+      real_compose_file = test_compose_file(initializer)
+      parts = real_compose_file.match(/(.*\$\{RUBY_VERSION:-)(\d+\.\d+)(\}.*)/m)
+      test_file = parts[1] + parts[2].next + parts[3]
+      assert_match expected_regexp, initializer.customize_compose_file!(test_file)
     end
 
     private
