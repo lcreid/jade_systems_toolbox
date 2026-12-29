@@ -59,6 +59,11 @@ module JadeSystemsToolbox
     option :distro_version, default: "trixie", aliases: "-t" # For Toy Story.
     option :rails, type: :boolean, default: true
     option :force, type: :boolean, default: false, aliases: "-f"
+    method_option :end_to_end_tool,
+      type: :string,
+      enum: [ "playwright", "selenium" ],
+      desc: "Use an end-to-end (browser) testing tool",
+      aliases: "-e"
     def init
       invoke :initialize_docker
       invoke :initialize_vscode, [], {}
