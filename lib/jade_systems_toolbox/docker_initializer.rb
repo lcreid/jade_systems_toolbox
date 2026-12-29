@@ -35,13 +35,15 @@ module JadeSystemsToolbox
     def get_and_save_compose_files
       compose_file = Http.get_file(url: Http.url(path: compose_file_path))
       customize_compose_file!(compose_file)
-      File.write("compose.yml", compose_file)
+      return false unless write_compose_file("compose.yml", compose_file)
 
       case Gem::Platform.local.os
       when "linux"
         compose_override_file = Http.get_file(url: Http.url(path: "compose-files/Linux/compose.override.yml"))
-        File.write("compose.override.yml", compose_override_file)
+        false unless write_compose_file("compose.override.yml", compose_override_file)
       end
+
+      true
     end
 
     def customize_compose_file!(base_file)
@@ -51,6 +53,17 @@ module JadeSystemsToolbox
       end
       base_file.gsub!("${DISTRO_VERSION:-trixie}", distro_version) unless distro_version.nil?
       base_file
+    end
+
+    def write_compose_file(file_name, contents)
+      if File.exist?(file_name)
+        print "#{file_name} exists. Overwrite [y/N]? "
+        response = $stdin.gets&.chomp&.downcase
+
+        return false unless [ "y", "yes" ].include?(response)
+      end
+
+      File.write(file_name, contents)
     end
 
     private

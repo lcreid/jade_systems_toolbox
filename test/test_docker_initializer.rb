@@ -76,10 +76,36 @@ module JadeSystemsToolbox
       assert_match expected_regexp, initializer.customize_compose_file!(test_file)
     end
 
+    def test_require_confirmation_to_overwrite
+      initializer = DockerInitializer.new
+
+      FileUtils.touch("compose.override.yml")
+      assert_output("compose.override.yml exists. Overwrite [y/N]? ") do
+        $stdin.stub :gets, "\n" do
+          initializer.write_compose_file("compose.override.yml", "bogon")
+        end
+      end
+
+      FileUtils.touch("compose.yml")
+      assert_output("compose.yml exists. Overwrite [y/N]? ") do
+        $stdin.stub :gets, "\n" do
+          initializer.write_compose_file("compose.yml", "bogon")
+        end
+      end
+    end
+
     private
 
     def test_compose_file(initializer)
       initializer.compose_file_path.read
+    end
+
+    def mock_stdin(&blk)
+      original_stdin = $stdin
+      $stdin = StringIO.new("\n")
+      yield
+    ensure
+      $stdin = original_stdin
     end
   end
 end

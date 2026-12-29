@@ -74,7 +74,7 @@ module JadeSystemsToolbox
       desc: "Use an end-to-end (browser) testing tool",
       aliases: "-e"
     def initialize_docker
-      DockerInitializer.new(**options.transform_keys(&:to_sym).except(:verbose)).get_and_save_compose_files
+      exit(1) unless DockerInitializer.new(**options.transform_keys(&:to_sym).except(:verbose)).get_and_save_compose_files
     end
 
     desc "initialize_vscode", "Initialize devcontainer.json for vscode"
@@ -195,14 +195,6 @@ module JadeSystemsToolbox
     private
 
     def compose_yaml = @compose_yaml ||= YAML.load_file(options[:compose_file] || "compose.yml")
-
-    def get_and_save_file(url, target_directory: nil, target_file_name: nil)
-      file_contents = Http.get_file(url:)
-      yield file_contents if block_given?
-      file_name = target_file_name || Pathname.new(url).basename.to_s
-      file_name = Pathname.new(target_directory) + file_name unless target_directory.nil?
-      File.write(file_name, file_contents)
-    end
 
     def host_port_from_container_port(container_port:, service: "web")
       ports = container_port.to_s.match(/([0-9]+:){0,1}([0-9]+$)/)
