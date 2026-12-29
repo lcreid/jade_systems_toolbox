@@ -10,7 +10,7 @@ module JadeSystemsToolbox
     attr_reader :temp_dir
 
     def teardown
-      FileUtils.remove_entry(temp_dir) if Dir.exist?(temp_dir)
+      FileUtils.rm_rf(temp_dir) if Dir.exist?(temp_dir)
     end
 
     def test_write_to_non_existent_settings_file
@@ -31,7 +31,11 @@ module JadeSystemsToolbox
         FileUtils.mkdir(".vscode")
         FileUtils.touch("./.vscode/settings.json")
 
-        Vscode.new.write_settings_json
+        assert_output("./.vscode/settings.json exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "yes\n" do
+            Vscode.new.write_settings_json
+          end
+        end
 
         expected = <<~SETTINGS.strip
           {
@@ -50,7 +54,12 @@ module JadeSystemsToolbox
           SETTINGS
         end
 
-        Vscode.new.write_settings_json
+        assert_output("./.vscode/settings.json exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "Y\n" do
+            Vscode.new.write_settings_json
+          end
+        end
+
 
         expected = <<~SETTINGS.strip
           {
@@ -74,7 +83,11 @@ module JadeSystemsToolbox
           SETTINGS
         end
 
-        Vscode.new.write_settings_json
+        assert_output("./.vscode/settings.json exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "YES\n" do
+            Vscode.new.write_settings_json
+          end
+        end
 
         expected = <<~SETTINGS.strip
           {
@@ -114,6 +127,63 @@ module JadeSystemsToolbox
         assert settings.exist?
         assert_equal "#{Pathname.pwd.basename}", JSON.parse(settings.read)["window.title"]
       end
+    end
+
+    def test_get_and_dont_write_devcontainer_file
+      Dir.chdir(temp_dir) do
+        path = Pathname(".devcontainer.json")
+
+        path.write("")
+
+        assert_output("#{path} exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "\n" do
+            Vscode.new.write_devcontainer_json
+          end
+        end
+
+        assert path.empty?
+      end
+    end
+
+    def test_get_and_dont_write_extensions_file
+      Dir.chdir(temp_dir) do
+        path = Pathname("./.vscode/extensions.json")
+
+        make_vscode_directory
+        path.write("")
+
+        assert_output("#{path} exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "\n" do
+            Vscode.new.write_extensions_json
+          end
+        end
+
+        assert path.empty?
+      end
+    end
+
+    def test_get_and_dont_write_settings_file
+      Dir.chdir(temp_dir) do
+        settings = Pathname("./.vscode/settings.json")
+
+        make_vscode_directory
+        settings.write("")
+
+        assert_output("#{settings} exists. Some settings may change. Continue [y/N]? ") do
+          $stdin.stub :gets, "\n" do
+            Vscode.new.get_and_write_settings_json
+          end
+        end
+
+        assert settings.empty?
+      end
+    end
+
+    private
+
+    def make_vscode_directory
+      vscode_directory = Pathname(temp_dir).join(".vscode")
+      vscode_directory.mkdir unless vscode_directory.exist?
     end
   end
 end

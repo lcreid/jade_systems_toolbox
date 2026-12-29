@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "debug"
 module JadeSystemsToolbox
   class DockerInitializer
     def initialize(

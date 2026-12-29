@@ -13,7 +13,7 @@ module JadeSystemsToolbox
       end
 
       settings["window.title"] = Pathname.pwd.basename
-      File.write(target_file, JSON.pretty_generate(settings))
+      write(target_file, JSON.pretty_generate(settings))
     end
 
     def write_devcontainer_json
@@ -22,12 +22,12 @@ module JadeSystemsToolbox
       unless Gem::Platform.local.os == "linux"
         devcontainer_json["dockerComposeFile"] = [ "compose.yml" ]
       end
-      Pathname(".devcontainer.json").write(JSON.pretty_generate(devcontainer_json))
+      write(Pathname(".devcontainer.json"), JSON.pretty_generate(devcontainer_json))
     end
 
     def write_extensions_json
       extensions_text = Http.get_file(url: Http.url(path: "templates/extensions.json"))
-      target_directory.join("extensions.json").write(extensions_text)
+      write(target_directory.join("extensions.json"), extensions_text)
     end
 
     def get_and_write_settings_json
@@ -36,7 +36,7 @@ module JadeSystemsToolbox
       settings["window.title"] = Pathname.pwd.basename
 
       target_file = target_directory.join("settings.json")
-      File.write(target_file, JSON.pretty_generate(settings))
+      write(target_file, JSON.pretty_generate(settings))
     end
 
     private
@@ -47,6 +47,17 @@ module JadeSystemsToolbox
       @target_directory = Pathname("./.vscode")
       FileUtils.mkdir(@target_directory) unless @target_directory.exist?
       @target_directory
+    end
+
+    def write(target, contents)
+      if target.exist?
+        print "#{target} exists. Some settings may change. Continue [y/N]? "
+        response = $stdin.gets&.chomp&.downcase
+
+        return false unless [ "y", "yes" ].include?(response)
+      end
+
+      target.write(contents)
     end
   end
 end
