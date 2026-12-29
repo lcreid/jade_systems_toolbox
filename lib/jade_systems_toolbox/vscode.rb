@@ -4,6 +4,10 @@ require "json"
 
 module JadeSystemsToolbox
   class Vscode
+    def initialize(force: false)
+      @force = force
+    end
+
     def write_settings_json
       target_file = target_directory.join("settings.json")
       settings = if !target_file.exist? || target_file.empty?
@@ -41,6 +45,8 @@ module JadeSystemsToolbox
 
     private
 
+    attr_reader :force
+
     def target_directory
       @target_directory unless @target_directory.nil?
 
@@ -50,7 +56,7 @@ module JadeSystemsToolbox
     end
 
     def write(target, contents)
-      if target.exist?
+      if target.exist? && !force
         print "#{target} exists. Some settings may change. Continue [y/N]? "
         response = $stdin.gets&.chomp&.downcase
 

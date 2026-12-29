@@ -80,8 +80,9 @@ module JadeSystemsToolbox
     end
 
     desc "initialize_vscode", "Initialize devcontainer.json for vscode"
+    option :force, type: :boolean, default: false, aliases: "-f"
     def initialize_vscode
-      initializer = Vscode.new
+      initializer = Vscode.new(**options.transform_keys(&:to_sym).except(:verbose))
       initializer.write_devcontainer_json
       initializer.write_extensions_json
       initializer.write_settings_json

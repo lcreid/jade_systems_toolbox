@@ -179,6 +179,56 @@ module JadeSystemsToolbox
       end
     end
 
+    def test_get_and_force_write_devcontainer_file
+      Dir.chdir(temp_dir) do
+        path = Pathname(".devcontainer.json")
+
+        path.write("")
+
+        assert_silent do
+          $stdin.stub :gets, "\n" do
+            Vscode.new(force: true).write_devcontainer_json
+          end
+        end
+
+        refute path.empty?
+      end
+    end
+
+    def test_get_and_force_write_extensions_file
+      Dir.chdir(temp_dir) do
+        path = Pathname("./.vscode/extensions.json")
+
+        make_vscode_directory
+        path.write("")
+
+        assert_silent do
+          $stdin.stub :gets, "\n" do
+            Vscode.new(force: true).write_extensions_json
+          end
+        end
+
+        refute path.empty?
+      end
+    end
+
+    def test_get_and_force_write_settings_file
+      Dir.chdir(temp_dir) do
+        settings = Pathname("./.vscode/settings.json")
+
+        make_vscode_directory
+        settings.write("")
+
+        assert_silent do
+          $stdin.stub :gets, "\n" do
+            Vscode.new(force: true).get_and_write_settings_json
+          end
+        end
+
+        refute settings.empty?
+      end
+    end
+
     private
 
     def make_vscode_directory
