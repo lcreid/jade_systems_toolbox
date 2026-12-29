@@ -8,7 +8,8 @@ module JadeSystemsToolbox
       ruby_version: nil,
       distro_version: nil,
       end_to_end_tool: nil,
-      rails: true
+      rails: true,
+      force: nil
     )
       database = database.to_s.downcase.strip
       @database = database unless %w[false none nil ""].include?(database)
@@ -16,6 +17,7 @@ module JadeSystemsToolbox
       @distro_version = distro_version&.downcase&.strip
       @end_to_end_tool = end_to_end_tool&.downcase&.strip
       @rails = rails
+      @force = force
 
       if !rails && ((!database.nil? && !database.empty?) || !end_to_end_tool.nil?)
         raise StandardError, "Non-Rails app can't (yet) have database or end-to-end-tool."
@@ -55,7 +57,7 @@ module JadeSystemsToolbox
     end
 
     def write_compose_file(file_name, contents)
-      if File.exist?(file_name)
+      if File.exist?(file_name) && !force
         print "#{file_name} exists. Overwrite [y/N]? "
         response = $stdin.gets&.chomp&.downcase
 
@@ -70,6 +72,7 @@ module JadeSystemsToolbox
     attr_reader :database
     attr_reader :distro_version
     attr_reader :end_to_end_tool
+    attr_reader :force
     attr_reader :rails
     attr_reader :ruby_version
   end
